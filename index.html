@@ -952,71 +952,69 @@ body.mobile-view .hero-h1 { font-size: 32px; }
 </style>
 
 <!-- Firebase SDK -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-  import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
-
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
   const firebaseConfig = {
-  apiKey: "AIzaSyBBw5pIs9X_21DJv4SJk6YTy9B7-mKqhqk",
-  authDomain: "roadtrip-2026-1ecf9.firebaseapp.com",
-  databaseURL: "https://roadtrip-2026-1ecf9-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "roadtrip-2026-1ecf9",
-  storageBucket: "roadtrip-2026-1ecf9.firebasestorage.app",
-  messagingSenderId: "433185657324",
-  appId: "1:433185657324:web:9fcf084b52ac395fd3b0c9"
-};
+    apiKey: "AIzaSyBBw5pIs9X_21DJv4SJk6YTy9B7-mKqhqk",
+    authDomain: "roadtrip-2026-1ecf9.firebaseapp.com",
+    databaseURL: "https://roadtrip-2026-1ecf9-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "roadtrip-2026-1ecf9",
+    storageBucket: "roadtrip-2026-1ecf9.firebasestorage.app",
+    messagingSenderId: "433185657324",
+    appId: "1:433185657324:web:9fcf084b52ac395fd3b0c9"
+  };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
 
-  // ── Sync indicator ──
   function showSync(ok) {
     const el = document.getElementById('sync-indicator');
     if (!el) return;
     el.textContent = ok ? '☁ Sincronizzato' : '⚠ Errore sync';
     el.style.color = ok ? '#3a7a4f' : '#c0392b';
     el.style.opacity = '1';
-    setTimeout(() => { el.style.opacity = '0'; }, 2000);
+    setTimeout(() => { el.style.opacity = '0'; }, 2500);
   }
 
-  // ── SAVE to Firebase ──
-  window.saveToFirebase = function() {
+  function saveToFirebase() {
     const data = {};
 
-    // Budget rows: status buttons
+    // Budget rows
     document.querySelectorAll('#budgetBody tr[data-id]').forEach(row => {
       const id = row.getAttribute('data-id');
       const statusBtn = row.querySelector('.status-btn');
       const cells = row.querySelectorAll('.editable-cell');
       if (statusBtn) {
         data['budget/' + id + '/status'] = statusBtn.className;
-        data['budget/' + id + '/statusText'] = statusBtn.textContent;
+        data['budget/' + id + '/statusText'] = statusBtn.textContent.trim();
       }
       if (cells.length >= 3) {
-        data['budget/' + id + '/name'] = cells[0].textContent;
-        data['budget/' + id + '/note'] = cells[1].textContent;
-        data['budget/' + id + '/amount'] = cells[2].textContent;
+        data['budget/' + id + '/name'] = cells[0].textContent.trim();
+        data['budget/' + id + '/note'] = cells[1].textContent.trim();
+        data['budget/' + id + '/amount'] = cells[2].textContent.trim();
       }
     });
 
-    // Timeline activities: titles and descriptions
-    document.querySelectorAll('.tl-row').forEach((row, idx) => {
-      const page = row.closest('.page');
-      const pageId = page ? page.id : 'unknown';
-      const titleEl = row.querySelector('.tl-title');
-      const descEl = row.querySelector('.tl-desc');
-      if (titleEl) data['timeline/' + pageId + '/' + idx + '/title'] = titleEl.textContent;
-      if (descEl) data['timeline/' + pageId + '/' + idx + '/desc'] = descEl.textContent;
+    // Timeline
+    document.querySelectorAll('.page').forEach(page => {
+      const pageId = page.id;
+      if (!pageId) return;
+      page.querySelectorAll('.tl-row').forEach((row, idx) => {
+        const titleEl = row.querySelector('.tl-title');
+        const descEl  = row.querySelector('.tl-desc');
+        if (titleEl) data['timeline/' + pageId + '/' + idx + '/title'] = titleEl.textContent.trim();
+        if (descEl)  data['timeline/' + pageId + '/' + idx + '/desc']  = descEl.textContent.trim();
+      });
     });
 
-    update(ref(db), data)
+    db.ref('/').update(data)
       .then(() => showSync(true))
-      .catch(() => showSync(false));
-  };
+      .catch(e => { console.error(e); showSync(false); });
+  }
 
-  // ── LOAD from Firebase ──
-  window.loadFromFirebase = function() {
-    get(ref(db)).then(snapshot => {
+  function loadFromFirebase() {
+    db.ref('/').get().then(snapshot => {
       if (!snapshot.exists()) return;
       const data = snapshot.val();
 
@@ -1032,12 +1030,12 @@ body.mobile-view .hero-h1 { font-size: 32px; }
             statusBtn.textContent = row.statusText || '';
           }
           if (cells.length >= 3) {
-            if (row.name)   cells[0].textContent = row.name;
-            if (row.note)   cells[1].textContent = row.note;
-            if (row.amount) cells[2].textContent = row.amount;
+            if (row.name !== undefined)   cells[0].textContent = row.name;
+            if (row.note !== undefined)   cells[1].textContent = row.note;
+            if (row.amount !== undefined) cells[2].textContent = row.amount;
           }
         });
-        updateTotal();
+        if (typeof updateTotal === 'function') updateTotal();
       }
 
       // Restore timeline
@@ -1051,27 +1049,24 @@ body.mobile-view .hero-h1 { font-size: 32px; }
             if (!row) return;
             const titleEl = row.querySelector('.tl-title');
             const descEl  = row.querySelector('.tl-desc');
-            if (titleEl && rowData.title) titleEl.textContent = rowData.title;
-            if (descEl  && rowData.desc)  descEl.textContent  = rowData.desc;
+            if (titleEl && rowData.title !== undefined) titleEl.textContent = rowData.title;
+            if (descEl  && rowData.desc  !== undefined) descEl.textContent  = rowData.desc;
           });
         });
       }
 
       showSync(true);
-    }).catch(() => showSync(false));
-  };
+    }).catch(e => { console.error(e); showSync(false); });
+  }
 
-  // ── Auto-save on editable cell blur ──
+  // Auto-save on blur
   document.addEventListener('DOMContentLoaded', () => {
-    // Load on start
     loadFromFirebase();
-
-    // Auto-save when editing cells
     document.addEventListener('blur', (e) => {
-      if (e.target.classList.contains('editable-cell') || 
-          e.target.classList.contains('tl-title') || 
+      if (e.target.classList.contains('editable-cell') ||
+          e.target.classList.contains('tl-title') ||
           e.target.classList.contains('tl-desc')) {
-        window.saveToFirebase();
+        saveToFirebase();
       }
     }, true);
   });
@@ -2381,7 +2376,7 @@ function cycleStatus(btn) {
   btn.classList.add(statusCycle[next].cls);
   btn.textContent = statusCycle[next].label;
   // Auto-save to Firebase
-  if (typeof saveToFirebase === 'function') saveToFirebase();
+  if (typeof saveToFirebase !== 'undefined') saveToFirebase();
 }
 
 function deleteRow(icon) {
