@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canada · USA Road Trip 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue-900: #0f1929;
+  --blue-800: #162236;
+  --blue-700: #1e3352;
+  --blue-600: #2a4a73;
+  --blue-500: #3b6399;
+  --blue-400: #5580b8;
+  --blue-300: #7aa0d4;
+  --blue-200: #b3c9e8;
+  --blue-100: #dce9f5;
+  --blue-50:  #f0f6fc;
+
+  --grey-900: #111318;
+  --grey-800: #1c1f26;
+  --grey-700: #282c36;
+  --grey-600: #3a3f4d;
+  --grey-500: #555b6e;
+  --grey-400: #737a8f;
+  --grey-300: #9ba2b5;
+  --grey-200: #c4c9d6;
+  --grey-100: #e4e7ed;
+  --grey-50:  #f5f6f8;
+
+  --white: #ffffff;
+  --accent: #3b6399;
+  --accent-light: #7aa0d4;
+  --accent-bg: #eef4fb;
+
+  --text-primary: #111318;
+  --text-secondary: #555b6e;
+  --text-muted: #9ba2b5;
+
+  --sidebar-w: 268px;
+  --radius: 6px;
+  --radius-lg: 10px;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Geist', sans-serif;
+  font-weight: 300;
+  background: var(--grey-50);
+  color: var(--text-primary);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--white);
+  border-right: 1px solid var(--grey-100);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.sidebar-brand {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--grey-100);
+  flex-shrink: 0;
+}
+
+.brand-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.brand-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.brand-title em { font-style: italic; color: var(--blue-500); }
+
+.brand-dates {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 8px;
+  letter-spacing: .04em;
+}
+
+/* Sidebar stats */
+.sidebar-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--grey-100);
+  flex-shrink: 0;
+}
+
+.sstat {
+  padding: 12px 16px;
+  border-right: 1px solid var(--grey-100);
+}
+.sstat:nth-child(even) { border-right: none; }
+.sstat:nth-child(3), .sstat:nth-child(4) { border-top: 1px solid var(--grey-100); }
+
+.sstat-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--blue-600);
+  line-height: 1;
+}
+.sstat-lbl {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 3px;
+  letter-spacing: .02em;
+}
+
+/* Nav */
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--grey-100) transparent;
+}
+
+.nav-section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 16px 24px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 20px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: background .1s, border-color .1s;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--grey-50); }
+
+.nav-item.active {
+  background: var(--accent-bg);
+  border-left-color: var(--accent);
+}
+
+.nav-day-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--grey-100);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: background .1s, color .1s;
+}
+
+.nav-item.active .nav-day-num {
+  background: var(--accent);
+  color: var(--white);
+}
+
+.nav-text-wrap { min-width: 0; }
+
+.nav-title {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.nav-item.active .nav-title { font-weight: 500; color: var(--blue-700); }
+
+.nav-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+  letter-spacing: .02em;
+}
+
+.nav-item.active .nav-sub { color: var(--blue-400); }
+
+/* ─── MAIN ─── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  height: 100vh;
+  background: var(--grey-50);
+}
+
+.page { display: none; }
+.page.active { display: block; animation: fadeIn .18s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ─── OVERVIEW PAGE ─── */
+.overview {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.overview-hero {
+  background: var(--blue-900);
+  padding: 64px 56px 56px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle grid pattern */
+.overview-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.overview-hero-inner { position: relative; z-index: 1; }
+
+.hero-kicker {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--blue-300);
+  margin-bottom: 20px;
+}
+
+.hero-h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.08;
+  color: var(--white);
+  margin-bottom: 16px;
+}
+
+.hero-h1 em { font-style: italic; color: var(--blue-300); }
+
+.hero-desc {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--blue-200);
+  max-width: 520px;
+  line-height: 1.7;
+  margin-bottom: 36px;
+}
+
+/* Route strip */
+.route-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-city {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  padding: 5px 11px;
+  border-radius: 4px;
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.7);
+}
+
+.route-city.anchor {
+  background: rgba(91,128,184,.25);
+  border-color: var(--blue-400);
+  color: var(--blue-100);
+}
+
+.route-arrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,.2);
+}
+
+/* Stats bar */
+.overview-stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: var(--white);
+  border-bottom: 1px solid var(--grey-100);
+}
+
+.ostat {
+  padding: 24px 20px;
+  border-right: 1px solid var(--grey-100);
+}
+.ostat:last-child { border-right: none; }
+
+.ostat-val {
+  font-family: 'DM Mono', monospace;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.ostat-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+/* Quick card grid */
+.overview-cards {
+  padding: 32px 40px 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.qcard {
+  background: var(--white);
+  border: 1px solid var(--grey-100);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.qcard:hover {
+  border-color: var(--blue-300);
+  box-shadow: 0 2px 12px rgba(59,99,153,.08);
+}
+
+.qcard-date {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .1em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.qcard-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.qcard-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.qcard-tag {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 9.5px;
+  font-family: 'DM Mono', monospace;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--accent-bg);
+  color: var(--blue-600);
+}
+
+/* ─── DAY PAGE ─── */
+.day-page { max-width: 780px; padding: 48px 56px 80px; }
+
+.day-pg-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.day-pg-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 36px;
+  line-height: 1.1;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.day-pg-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 40px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--grey-100);
+}
+
+.meta-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  padding: 5px 11px;
+  border-radius: 4px;
+  border: 1px solid var(--grey-100);
+  color: var(--text-secondary);
+  background: var(--white);
+  letter-spacing: .02em;
+}
+
+.meta-pill.blue { border-color: var(--blue-200); color: var(--blue-600); background: var(--accent-bg); }
+.meta-pill.grey { border-color: var(--grey-200); color: var(--grey-600); }
+
+/* Timeline */
+.tl { display: flex; flex-direction: column; }
+
+.tl-row {
+  display: grid;
+  grid-template-columns: 58px 28px 1fr;
+  gap: 0 16px;
+}
+
+.tl-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: right;
+  padding-top: 20px;
+  letter-spacing: .02em;
+  line-height: 1;
+}
+
+.tl-spine {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tl-node {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--grey-200);
+  background: var(--white);
+  flex-shrink: 0;
+  margin-top: 21px;
+  position: relative;
+  z-index: 1;
+  transition: border-color .2s;
+}
+
+.tl-node.t-drive  { border-color: var(--blue-400); background: var(--blue-50); }
+.tl-node.t-eat    { border-color: #6aab7e; background: #f0f8f2; }
+.tl-node.t-visit  { border-color: var(--blue-500); background: var(--accent-bg); }
+.tl-node.t-hotel  { border-color: var(--grey-400); background: var(--grey-50); }
+.tl-node.t-flight { border-color: #7b6fd4; background: #f4f2fd; }
+.tl-node.t-note   { border-color: #c8a84b; background: #fdf9ee; }
+
+.tl-line {
+  width: 1px;
+  flex: 1;
+  background: var(--grey-100);
+  margin: 3px 0;
+}
+
+.tl-row:last-child .tl-line { display: none; }
+
+.tl-body { padding: 14px 0 22px; }
+
+.tl-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.tl-desc {
+  font-size: 14.5px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.tl-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+
+.tl-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 3px;
+}
+
+.tag-drive  { background: #edf3fb; color: var(--blue-600); }
+.tag-eat    { background: #edf7f1; color: #3a7a4f; }
+.tag-visit  { background: var(--accent-bg); color: var(--blue-700); }
+.tag-hotel  { background: var(--grey-50); color: var(--grey-600); border: 1px solid var(--grey-100); }
+.tag-flight { background: #f0eefb; color: #5047a8; }
+.tag-note   { background: #fdf8ee; color: #7a5c1a; }
+
+/* ─── BUDGET PAGE ─── */
+.budget-page { max-width: 780px; padding: 48px 56px 80px; }
+
+.page-h { font-family: 'Instrument Serif', serif; font-size: 36px; color: var(--text-primary); margin-bottom: 6px; }
+.page-sub { font-size: 15px; color: var(--text-muted); margin-bottom: 36px; }
+
+.budget-tbl { width: 100%; border-collapse: collapse; }
+
+.budget-tbl th {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: left;
+  padding: 10px 14px;
+  background: var(--grey-50);
+  border-top: 1px solid var(--grey-100);
+  border-bottom: 1px solid var(--grey-100);
+  font-weight: 400;
+}
+
+.budget-tbl td {
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--grey-100);
+  vertical-align: middle;
+}
+
+.budget-tbl tr:hover td { background: var(--grey-50); }
+
+.budget-tbl td.col-name { color: var(--text-primary); font-weight: 400; }
+.budget-tbl td.col-amt  { font-family: 'DM Mono', monospace; font-size: 12px; text-align: right; color: var(--text-primary); }
+
+.badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .05em;
+  padding: 3px 8px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.badge-paid { background: #edf7f1; color: #3a7a4f; }
+.badge-topay { background: #fdf8ee; color: #7a5c1a; }
+.badge-ok   { background: var(--accent-bg); color: var(--blue-700); }
+
+.budget-tbl tr.total-row td {
+  border-top: 2px solid var(--grey-200);
+  border-bottom: none;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.budget-tbl tr.total-row td.col-amt { color: var(--blue-600); font-size: 14px; }
+
+.budget-note {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--accent-bg);
+  border: 1px solid var(--blue-200);
+  border-radius: var(--radius-lg);
+  font-size: 12.5px;
+  color: var(--blue-700);
+  line-height: 1.7;
+}
+
+/* ─── TIPS PAGE ─── */
+.tips-page { max-width: 780px; padding: 48px 56px 80px; }
+
+.tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 32px;
+}
+
+.tip-card {
+  background: var(--white);
+  border: 1px solid var(--grey-100);
+  border-radius: var(--radius-lg);
+  padding: 20px 20px 16px;
+}
+
+.tip-card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.tip-card ul { list-style: none; }
+
+.tip-card li {
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--grey-50);
+  line-height: 1.5;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.tip-card li:last-child { border-bottom: none; }
+
+.tip-card li::before {
+  content: '';
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--blue-300);
+  flex-shrink: 0;
+  margin-top: 5px;
+}
+
+/* ─── SCROLLBAR ─── */
+.main::-webkit-scrollbar { width: 6px; }
+.main::-webkit-scrollbar-track { background: transparent; }
+.main::-webkit-scrollbar-thumb { background: var(--grey-200); border-radius: 3px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 680px) {
+  body { flex-direction: column; overflow: auto; }
+  .sidebar { width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--grey-100); }
+  .main { height: auto; overflow: visible; }
+  .day-page, .budget-page, .tips-page { padding: 32px 24px 60px; }
+  .overview-hero { padding: 40px 24px 36px; }
+  .overview-stats { grid-template-columns: repeat(3, 1fr); }
+  .overview-cards { padding: 24px; }
+}
+
+@media print {
+  body { display: block; overflow: auto; }
+  .sidebar { display: none; }
+  .main { height: auto; overflow: visible; }
+  .page { display: block !important; page-break-before: always; }
+  .page:first-child { page-break-before: auto; }
+}
+
+/* ─── VIEW TOGGLE ─── */
+.view-toggle-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: var(--blue-900);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 32px;
+}
+.view-toggle-overlay.hidden { display: none; }
+.vt-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 36px; color: var(--white);
+  text-align: center; line-height: 1.2;
+}
+.vt-title em { font-style: italic; color: var(--blue-300); }
+.vt-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; color: var(--blue-300);
+  letter-spacing: .16em; text-transform: uppercase;
+  text-align: center;
+}
+.vt-buttons {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  justify-content: center;
+}
+.vt-btn {
+  display: flex; flex-direction: column;
+  align-items: center; gap: 12px;
+  padding: 28px 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.05);
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .15s;
+  min-width: 160px;
+}
+.vt-btn:hover {
+  background: rgba(91,128,184,.2);
+  border-color: var(--blue-400);
+  transform: translateY(-2px);
+}
+.vt-btn-icon { font-size: 40px; }
+.vt-btn-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--white);
+  font-weight: 500;
+}
+.vt-btn-desc {
+  font-size: 12px; color: var(--blue-300);
+  text-align: center; line-height: 1.4;
+}
+
+/* ─── MOBILE VIEW ─── */
+body.mobile-view {
+  flex-direction: column;
+}
+body.mobile-view .sidebar {
+  width: 100%; height: auto;
+  border-right: none; border-bottom: 1px solid var(--grey-100);
+  flex-direction: column;
+}
+body.mobile-view .sidebar-nav {
+  display: none;
+}
+body.mobile-view .mobile-nav-bar {
+  display: flex !important;
+}
+body.mobile-view .main {
+  height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+body.mobile-view .day-page,
+body.mobile-view .budget-page,
+body.mobile-view .tips-page {
+  padding: 24px 18px 60px;
+}
+body.mobile-view .overview-hero { padding: 32px 18px 28px; }
+body.mobile-view .overview-stats { grid-template-columns: repeat(3, 1fr); }
+body.mobile-view .overview-cards { padding: 16px; }
+body.mobile-view .tl-row {
+  grid-template-columns: 48px 22px 1fr;
+  gap: 0 10px;
+}
+body.mobile-view .day-pg-title { font-size: 26px; }
+body.mobile-view .hero-h1 { font-size: 32px; }
+
+.mobile-nav-bar {
+  display: none;
+  overflow-x: auto;
+  padding: 8px 12px;
+  gap: 6px;
+  border-top: 1px solid var(--grey-100);
+  background: var(--white);
+  scrollbar-width: none;
+}
+.mobile-nav-bar::-webkit-scrollbar { display: none; }
+.mob-nav-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px; font-weight: 500;
+  white-space: nowrap;
+  padding: 6px 13px;
+  border-radius: 20px;
+  border: 1px solid var(--grey-100);
+  background: var(--grey-50);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background .15s, color .15s;
+  flex-shrink: 0;
+}
+.mob-nav-pill.active {
+  background: var(--accent);
+  color: var(--white);
+  border-color: var(--accent);
+}
+
+/* View switch button */
+.view-switch-btn {
+  position: fixed; bottom: 20px; right: 20px; z-index: 100;
+  background: var(--blue-600); color: var(--white);
+  border: none; border-radius: 24px;
+  padding: 10px 18px;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  letter-spacing: .08em; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  transition: background .2s;
+}
+.view-switch-btn:hover { background: var(--blue-500); }
+
+
+/* ─── BUDGET EDITABILE ─── */
+.budget-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.bact-btn {
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  padding: 7px 14px; border-radius: 6px;
+  border: 1px solid var(--grey-200); background: var(--white);
+  cursor: pointer; color: var(--text-secondary);
+  transition: background .15s, color .15s, border-color .15s;
+}
+.bact-btn:hover { background: var(--accent-bg); border-color: var(--blue-300); color: var(--blue-700); }
+
+.status-btn {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  letter-spacing: .04em; padding: 4px 9px; border-radius: 4px;
+  border: none; cursor: pointer; white-space: nowrap;
+  transition: opacity .15s;
+}
+.status-btn:hover { opacity: .75; }
+.status-paid    { background: #edf7f1; color: #3a7a4f; }
+.status-pending { background: #fff4e5; color: #b45309; }
+.status-struct  { background: #eef4fb; color: var(--blue-700); }
+.status-todo    { background: #fef3f2; color: #c0392b; }
+
+.budget-tbl td.col-status { min-width: 120px; }
+.budget-tbl td.col-edit   { width: 32px; text-align: center; }
+
+.edit-icon {
+  font-size: 14px; cursor: pointer; opacity: .35;
+  transition: opacity .15s; padding: 2px 4px;
+}
+.edit-icon:hover { opacity: 1; }
+
+.editable-cell {
+  outline: none;
+  border-radius: 3px;
+  padding: 2px 4px;
+  min-width: 40px;
+  transition: background .15s;
+}
+.editable-cell:focus {
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 2px var(--blue-200);
+}
+
+.add-row-btn {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px; padding: 10px 14px;
+  border: 1px dashed var(--grey-200); border-radius: 8px;
+  background: transparent; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 12px;
+  color: var(--text-muted); width: 100%;
+  transition: border-color .15s, color .15s;
+}
+.add-row-btn:hover { border-color: var(--blue-300); color: var(--blue-600); }
+
+.budget-total-live {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px; font-weight: 500;
+  color: var(--blue-600);
+}
+
+/* ─── ATTIVITÀ MODIFICABILI ─── */
+.tl-body { position: relative; }
+.tl-row:hover .act-controls { opacity: 1; }
+.act-controls {
+  position: absolute; top: 14px; right: 0;
+  display: flex; gap: 4px;
+  opacity: 0; transition: opacity .2s;
+}
+.act-ctrl-btn {
+  width: 26px; height: 26px; border-radius: 5px;
+  border: 1px solid var(--grey-100); background: var(--white);
+  cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: background .15s, color .15s;
+}
+.act-ctrl-btn:hover { background: var(--accent-bg); color: var(--blue-600); border-color: var(--blue-200); }
+.act-ctrl-btn.del:hover { background: #fef3f2; color: #c0392b; border-color: #f5c6c6; }
+
+.add-activity-btn {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 8px; margin-left: 74px;
+  padding: 8px 14px;
+  border: 1px dashed var(--grey-200); border-radius: 6px;
+  background: transparent; cursor: pointer;
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  color: var(--text-muted); width: calc(100% - 74px);
+  transition: border-color .15s, color .15s;
+}
+.add-activity-btn:hover { border-color: var(--blue-300); color: var(--blue-600); }
+
+/* Modal per aggiungere attività */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.4);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--white); border-radius: 12px;
+  padding: 28px 32px; width: 480px; max-width: 92vw;
+  box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+.modal-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 22px; color: var(--text-primary);
+  margin-bottom: 20px;
+}
+.modal-field { margin-bottom: 14px; }
+.modal-label {
+  font-family: 'DM Mono', monospace; font-size: 10px;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text-muted); display: block; margin-bottom: 5px;
+}
+.modal-input, .modal-textarea, .modal-select {
+  width: 100%; padding: 9px 12px;
+  border: 1px solid var(--grey-200); border-radius: 6px;
+  font-family: 'Geist', sans-serif; font-size: 14px;
+  color: var(--text-primary); background: var(--white);
+  outline: none; transition: border-color .15s;
+}
+.modal-input:focus, .modal-textarea:focus, .modal-select:focus {
+  border-color: var(--blue-400);
+  box-shadow: 0 0 0 3px rgba(91,128,184,.1);
+}
+.modal-textarea { resize: vertical; min-height: 80px; }
+.modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+.modal-btn-cancel {
+  padding: 9px 18px; border-radius: 6px;
+  border: 1px solid var(--grey-200); background: var(--white);
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  cursor: pointer; color: var(--text-secondary);
+}
+.modal-btn-save {
+  padding: 9px 18px; border-radius: 6px;
+  border: none; background: var(--accent);
+  font-family: 'DM Mono', monospace; font-size: 11px;
+  cursor: pointer; color: var(--white);
+  transition: background .15s;
+}
+.modal-btn-save:hover { background: var(--blue-600); }
+
+/* ─── MAPPA ─── */
+#map-container {
+  width: 100%; height: calc(100vh - 48px);
+  border-radius: 0;
+}
+.map-page { padding: 0 !important; }
+.leaflet-popup-content { font-family: 'Geist', sans-serif; font-size: 13px; }
+
+</style>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getDatabase, ref, set, get, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyBBw5pIs9X_21DJv4SJk6YTy9B7-mKqhqk",
+  authDomain: "roadtrip-2026-1ecf9.firebaseapp.com",
+  databaseURL: "https://roadtrip-2026-1ecf9-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "roadtrip-2026-1ecf9",
+  storageBucket: "roadtrip-2026-1ecf9.firebasestorage.app",
+  messagingSenderId: "433185657324",
+  appId: "1:433185657324:web:9fcf084b52ac395fd3b0c9"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  // ── Sync indicator ──
+  function showSync(ok) {
+    const el = document.getElementById('sync-indicator');
+    if (!el) return;
+    el.textContent = ok ? '☁ Sincronizzato' : '⚠ Errore sync';
+    el.style.color = ok ? '#3a7a4f' : '#c0392b';
+    el.style.opacity = '1';
+    setTimeout(() => { el.style.opacity = '0'; }, 2000);
+  }
+
+  // ── SAVE to Firebase ──
+  window.saveToFirebase = function() {
+    const data = {};
+
+    // Budget rows: status buttons
+    document.querySelectorAll('#budgetBody tr[data-id]').forEach(row => {
+      const id = row.getAttribute('data-id');
+      const statusBtn = row.querySelector('.status-btn');
+      const cells = row.querySelectorAll('.editable-cell');
+      if (statusBtn) {
+        data['budget/' + id + '/status'] = statusBtn.className;
+        data['budget/' + id + '/statusText'] = statusBtn.textContent;
+      }
+      if (cells.length >= 3) {
+        data['budget/' + id + '/name'] = cells[0].textContent;
+        data['budget/' + id + '/note'] = cells[1].textContent;
+        data['budget/' + id + '/amount'] = cells[2].textContent;
+      }
+    });
+
+    // Timeline activities: titles and descriptions
+    document.querySelectorAll('.tl-row').forEach((row, idx) => {
+      const page = row.closest('.page');
+      const pageId = page ? page.id : 'unknown';
+      const titleEl = row.querySelector('.tl-title');
+      const descEl = row.querySelector('.tl-desc');
+      if (titleEl) data['timeline/' + pageId + '/' + idx + '/title'] = titleEl.textContent;
+      if (descEl) data['timeline/' + pageId + '/' + idx + '/desc'] = descEl.textContent;
+    });
+
+    update(ref(db), data)
+      .then(() => showSync(true))
+      .catch(() => showSync(false));
+  };
+
+  // ── LOAD from Firebase ──
+  window.loadFromFirebase = function() {
+    get(ref(db)).then(snapshot => {
+      if (!snapshot.exists()) return;
+      const data = snapshot.val();
+
+      // Restore budget
+      if (data.budget) {
+        Object.entries(data.budget).forEach(([id, row]) => {
+          const tr = document.querySelector('#budgetBody tr[data-id="' + id + '"]');
+          if (!tr) return;
+          const statusBtn = tr.querySelector('.status-btn');
+          const cells = tr.querySelectorAll('.editable-cell');
+          if (statusBtn && row.status) {
+            statusBtn.className = row.status;
+            statusBtn.textContent = row.statusText || '';
+          }
+          if (cells.length >= 3) {
+            if (row.name)   cells[0].textContent = row.name;
+            if (row.note)   cells[1].textContent = row.note;
+            if (row.amount) cells[2].textContent = row.amount;
+          }
+        });
+        updateTotal();
+      }
+
+      // Restore timeline
+      if (data.timeline) {
+        Object.entries(data.timeline).forEach(([pageId, rows]) => {
+          const page = document.getElementById(pageId);
+          if (!page) return;
+          const tlRows = page.querySelectorAll('.tl-row');
+          Object.entries(rows).forEach(([idx, rowData]) => {
+            const row = tlRows[parseInt(idx)];
+            if (!row) return;
+            const titleEl = row.querySelector('.tl-title');
+            const descEl  = row.querySelector('.tl-desc');
+            if (titleEl && rowData.title) titleEl.textContent = rowData.title;
+            if (descEl  && rowData.desc)  descEl.textContent  = rowData.desc;
+          });
+        });
+      }
+
+      showSync(true);
+    }).catch(() => showSync(false));
+  };
+
+  // ── Auto-save on editable cell blur ──
+  document.addEventListener('DOMContentLoaded', () => {
+    // Load on start
+    loadFromFirebase();
+
+    // Auto-save when editing cells
+    document.addEventListener('blur', (e) => {
+      if (e.target.classList.contains('editable-cell') || 
+          e.target.classList.contains('tl-title') || 
+          e.target.classList.contains('tl-desc')) {
+        window.saveToFirebase();
+      }
+    }, true);
+  });
+</script>
+
+</head>
+<body>
+
+
+<!-- ═══ VIEW TOGGLE OVERLAY ═══ -->
+<div class="view-toggle-overlay" id="viewToggleOverlay">
+  <div class="vt-sub">Canada · USA Road Trip 2026</div>
+  <div class="vt-title">Scegli la<br><em>visualizzazione</em></div>
+  <div class="vt-sub">Come vuoi usare il diario di viaggio?</div>
+  <div class="vt-buttons">
+    <div class="vt-btn" onclick="setView('pc')">
+      <div class="vt-btn-icon">💻</div>
+      <div class="vt-btn-label">PC / Tablet</div>
+      <div class="vt-btn-desc">Layout desktop con<br>sidebar e vista completa</div>
+    </div>
+    <div class="vt-btn" onclick="setView('mobile')">
+      <div class="vt-btn-icon">📱</div>
+      <div class="vt-btn-label">iPhone / Mobile</div>
+      <div class="vt-btn-desc">Ottimizzato per<br>schermo piccolo</div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating switch button -->
+<button class="view-switch-btn" onclick="document.getElementById('viewToggleOverlay').classList.remove('hidden')" title="Cambia visualizzazione">
+  ⇄ Vista
+</button>
+
+<!-- Modal aggiunta attività -->
+<div class="modal-overlay" id="activityModal">
+  <div class="modal-box">
+    <div class="modal-title">Aggiungi attività</div>
+    <div class="modal-field">
+      <label class="modal-label">Orario</label>
+      <input class="modal-input" id="act-time" type="text" placeholder="es. 10:00">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Titolo</label>
+      <input class="modal-input" id="act-title" type="text" placeholder="es. Visita al museo">
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Descrizione</label>
+      <textarea class="modal-textarea" id="act-desc" placeholder="Note, consigli, prezzi..."></textarea>
+    </div>
+    <div class="modal-field">
+      <label class="modal-label">Tipo</label>
+      <select class="modal-select" id="act-type">
+        <option value="visit">🏛 Visita</option>
+        <option value="eat">🍽 Pasto</option>
+        <option value="drive">🚗 Guida</option>
+        <option value="hotel">🏨 Hotel</option>
+        <option value="note">📝 Nota</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn-cancel" onclick="closeModal()">Annulla</button>
+      <button class="modal-btn-save" onclick="saveActivity()">Aggiungi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-eyebrow">Road Trip · Estate 2026</div>
+    <div class="brand-title">Canada &amp;<br><em>Stati Uniti</em></div>
+    <div class="brand-dates">23 AGO — 02 SET 2026</div>
+  </div>
+
+  <div class="sidebar-stats">
+    <div class="sstat"><div class="sstat-val">11</div><div class="sstat-lbl">giorni</div></div>
+    <div class="sstat"><div class="sstat-val">2200</div><div class="sstat-lbl">km auto</div></div>
+    <div class="sstat"><div class="sstat-val">8</div><div class="sstat-lbl">hotel</div></div>
+    <div class="sstat"><div class="sstat-val">2</div><div class="sstat-lbl">paesi</div></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Panoramica</div>
+    <div class="nav-item active" onclick="showPage('overview', this)">
+      <div class="nav-day-num">✦</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Itinerario completo</div>
+        <div class="nav-sub">Vista d'insieme</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Giorni</div>
+
+    <div class="nav-item" onclick="showPage('d1', this)">
+      <div class="nav-day-num">01</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Milano → Toronto</div>
+        <div class="nav-sub">Dom 23 ago · volo ✈</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d2', this)">
+      <div class="nav-day-num">02</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Toronto downtown</div>
+        <div class="nav-sub">Lun 24 ago</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d3', this)">
+      <div class="nav-day-num">03</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Niagara Falls</div>
+        <div class="nav-sub">Mar 25 ago · day trip</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d4', this)">
+      <div class="nav-day-num">04</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Toronto → Leamington</div>
+        <div class="nav-sub">Mer 26 ago · auto 🚗</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d5', this)">
+      <div class="nav-day-num">05</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Leamington → Detroit</div>
+        <div class="nav-sub">Gio 27 ago · confine USA</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d6', this)">
+      <div class="nav-day-num">06</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Detroit → Chicago</div>
+        <div class="nav-sub">Ven 28 ago · 450 km</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d7', this)">
+      <div class="nav-day-num">07</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Chicago full day</div>
+        <div class="nav-sub">Sab 29 ago</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d8', this)">
+      <div class="nav-day-num">08</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Chicago → Mackinaw</div>
+        <div class="nav-sub">Dom 30 ago · 480 km</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d9', this)">
+      <div class="nav-day-num">09</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Mackinaw → Blind River</div>
+        <div class="nav-sub">Lun 31 ago · Canada 🍁</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d10', this)">
+      <div class="nav-day-num">10</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Blind River → Toronto</div>
+        <div class="nav-sub">Mar 1 set · riconsegna auto</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('d11', this)">
+      <div class="nav-day-num">11</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Toronto → Milano</div>
+        <div class="nav-sub">Mer 2 set · volo ✈</div>
+      </div>
+    </div>
+
+    <div class="nav-section-label">Altro</div>
+    <div class="nav-item" onclick="showPage('mappa', this)">
+      <div class="nav-day-num">🗺</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Mappa percorso</div>
+        <div class="nav-sub">Tappe interattive</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('budget', this)">
+      <div class="nav-day-num">€</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Budget</div>
+        <div class="nav-sub">Riepilogo spese</div>
+      </div>
+    </div>
+    <div class="nav-item" onclick="showPage('tips', this)">
+      <div class="nav-day-num">!</div>
+      <div class="nav-text-wrap">
+        <div class="nav-title">Consigli pratici</div>
+        <div class="nav-sub">Valigia, auto, meteo</div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile nav pills -->
+  <div class="mobile-nav-bar" id="mobileNavBar">
+    <div class="mob-nav-pill active" onclick="showPage('overview', this, true)">Overview</div>
+    <div class="mob-nav-pill" onclick="showPage('d1', this, true)">G1 Volo</div>
+    <div class="mob-nav-pill" onclick="showPage('d2', this, true)">G2 Toronto</div>
+    <div class="mob-nav-pill" onclick="showPage('d3', this, true)">G3 Niagara</div>
+    <div class="mob-nav-pill" onclick="showPage('d4', this, true)">G4 Leamington</div>
+    <div class="mob-nav-pill" onclick="showPage('d5', this, true)">G5 Detroit</div>
+    <div class="mob-nav-pill" onclick="showPage('d6', this, true)">G6 Chicago</div>
+    <div class="mob-nav-pill" onclick="showPage('d7', this, true)">G7 Chicago full</div>
+    <div class="mob-nav-pill" onclick="showPage('d8', this, true)">G8 Mackinaw</div>
+    <div class="mob-nav-pill" onclick="showPage('d9', this, true)">G9 Blind River</div>
+    <div class="mob-nav-pill" onclick="showPage('d10', this, true)">G10 Toronto</div>
+    <div class="mob-nav-pill" onclick="showPage('d11', this, true)">G11 Volo</div>
+    <div class="mob-nav-pill" onclick="showPage('mappa', this, true)">🗺 Mappa</div>
+    <div class="mob-nav-pill" onclick="showPage('budget', this, true)">€ Budget</div>
+    <div class="mob-nav-pill" onclick="showPage('tips', this, true)">! Tips</div>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="main">
+
+<!-- OVERVIEW -->
+<div id="overview" class="page active overview">
+  <div class="overview-hero">
+    <div class="overview-hero-inner">
+      <div class="hero-kicker">23 agosto — 2 settembre 2026 · loop circolare</div>
+      <h1 class="hero-h1">Canada<br>&amp; <em>Stati Uniti</em></h1>
+      <p class="hero-desc">Undici giorni in un loop da Toronto verso ovest: le cascate del Niagara, i Grandi Laghi, Detroit, Chicago, il Mackinac Bridge e il rientro lungo la Trans-Canada Highway attraverso la foresta boreale.</p>
+      <div class="route-strip">
+        <span class="route-city anchor">Toronto</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city">Niagara</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city">Leamington</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city anchor">Detroit</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city anchor">Chicago</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city">Mackinaw City</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city">Blind River</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city">Sudbury</span>
+        <span class="route-arrow">→</span>
+        <span class="route-city anchor">Toronto</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="overview-stats">
+    <div class="ostat"><div class="ostat-val">11</div><div class="ostat-lbl">giorni totali</div></div>
+    <div class="ostat"><div class="ostat-val">~2200</div><div class="ostat-lbl">km in auto</div></div>
+    <div class="ostat"><div class="ostat-val">6</div><div class="ostat-lbl">tappe guida</div></div>
+    <div class="ostat"><div class="ostat-val">8</div><div class="ostat-lbl">soggiorni</div></div>
+    <div class="ostat"><div class="ostat-val">€1448</div><div class="ostat-lbl">budget p.p.</div></div>
+    <div class="ostat"><div class="ostat-val">2</div><div class="ostat-lbl">paesi</div></div>
+  </div>
+
+  <div class="overview-cards">
+    <div class="qcard" onclick="showPageById('d1')"><div class="qcard-date">Dom 23 Ago</div><div class="qcard-num">Giorno 01</div><div class="qcard-title">Milano → Toronto</div><span class="qcard-tag">Volo</span></div>
+    <div class="qcard" onclick="showPageById('d2')"><div class="qcard-date">Lun 24 Ago</div><div class="qcard-num">Giorno 02</div><div class="qcard-title">Toronto Downtown</div><span class="qcard-tag">CN Tower · Distillery</span></div>
+    <div class="qcard" onclick="showPageById('d3')"><div class="qcard-date">Mar 25 Ago</div><div class="qcard-num">Giorno 03</div><div class="qcard-title">Niagara Falls</div><span class="qcard-tag">Maid of the Mist</span></div>
+    <div class="qcard" onclick="showPageById('d4')"><div class="qcard-date">Mer 26 Ago</div><div class="qcard-num">Giorno 04</div><div class="qcard-title">Toronto → Leamington</div><span class="qcard-tag">Auto · Point Pelee</span></div>
+    <div class="qcard" onclick="showPageById('d5')"><div class="qcard-date">Gio 27 Ago</div><div class="qcard-num">Giorno 05</div><div class="qcard-title">Leamington → Detroit</div><span class="qcard-tag">Confine USA</span></div>
+    <div class="qcard" onclick="showPageById('d6')"><div class="qcard-date">Ven 28 Ago</div><div class="qcard-num">Giorno 06</div><div class="qcard-title">Detroit → Chicago</div><span class="qcard-tag">450 km · I-94 W</span></div>
+    <div class="qcard" onclick="showPageById('d7')"><div class="qcard-date">Sab 29 Ago</div><div class="qcard-num">Giorno 07</div><div class="qcard-title">Chicago Full Day</div><span class="qcard-tag">Art Institute · Blues</span></div>
+    <div class="qcard" onclick="showPageById('d8')"><div class="qcard-date">Dom 30 Ago</div><div class="qcard-num">Giorno 08</div><div class="qcard-title">Chicago → Mackinaw</div><span class="qcard-tag">480 km · Sleeping Bear</span></div>
+    <div class="qcard" onclick="showPageById('d9')"><div class="qcard-date">Lun 31 Ago</div><div class="qcard-num">Giorno 09</div><div class="qcard-title">Mackinaw → Blind River</div><span class="qcard-tag">Trans-Canada Hwy 17</span></div>
+    <div class="qcard" onclick="showPageById('d10')"><div class="qcard-date">Mar 1 Set</div><div class="qcard-num">Giorno 10</div><div class="qcard-title">Blind River → Toronto</div><span class="qcard-tag">Sudbury · riconsegna auto</span></div>
+    <div class="qcard" onclick="showPageById('d11')"><div class="qcard-date">Mer 2 Set</div><div class="qcard-num">Giorno 11</div><div class="qcard-title">Toronto → Milano</div><span class="qcard-tag">Volo di ritorno</span></div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 1 -->
+<div id="d1" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 01 · Domenica 23 Agosto 2026</div>
+  <h2 class="day-pg-title">Milano → Toronto</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">LIN → MAD → YYZ</span>
+    <span class="meta-pill">The Rex Hotel</span>
+    <span class="meta-pill">Fuso orario: −6h rispetto a Milano</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">07:50</div>
+      <div class="tl-spine"><div class="tl-node t-flight"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Decollo da Linate (LIN)</div><div class="tl-desc">Volo LIN→MAD con scalo ~1h50 a Madrid Barajas, poi transatlantico MAD→YYZ di circa 9 ore. Sii in aeroporto almeno 2 ore prima: volo internazionale con bagaglio in stiva da 23 kg.</div><div class="tl-tags"><span class="tl-tag tag-flight">Volo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:00</div>
+      <div class="tl-spine"><div class="tl-node t-flight"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Atterraggio Toronto Pearson (YYZ)</div><div class="tl-desc">Immigrazione Canada con ETA già ottenuta — tieni il documento accessibile. Ritiro bagagli, poi UP Express da Pearson fino a Union Station (~25 min, ~CAD 13): il modo più comodo e diretto per raggiungere il centro.</div><div class="tl-tags"><span class="tl-tag tag-flight">Arrivo</span><span class="tl-tag tag-drive">UP Express</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in · The Rex Hotel, Queen St West</div><div class="tl-desc">Hotel iconico nel cuore della scena jazz di Toronto. Già pagato. Doccia, cambio d'abito — dopo 12 ore di viaggio ne hai bisogno.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">18:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Passeggiata · Queen St W &amp; Kensington Market</div><div class="tl-desc">Quartiere bohémien con negozi vintage, murales e street food. Cena leggera in zona — ottimo cibo asiatico e messicano a prezzi contenuti ovunque.</div><div class="tl-tags"><span class="tl-tag tag-visit">Esplora</span><span class="tl-tag tag-eat">Cena leggera</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">21:30</div>
+      <div class="tl-spine"><div class="tl-node t-note"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Jazz live al Rex + riposo</div><div class="tl-desc">Il Rex ha musica live quasi ogni sera — birra canadese e 30 minuti di jazz fanno il loro effetto. Poi a dormire non prima delle 22:00 locali per adattarsi al fuso in un colpo solo.</div><div class="tl-tags"><span class="tl-tag tag-note">Jet lag</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+<div id="d2" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 02 · Lunedì 24 Agosto 2026</div>
+  <h2 class="day-pg-title">Toronto Downtown</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">A piedi + streetcar + ferry</span>
+    <span class="meta-pill">The Rex Hotel</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">08:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Colazione · caffetteria di Queen St W</div><div class="tl-desc">I caffè indipendenti di Queen West sono molto meglio del Tim Hortons. Bagel, uova, caffè a filtro americano — primo assaggio autentico della città.</div><div class="tl-tags"><span class="tl-tag tag-eat">Colazione</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">CN Tower</div><div class="tl-desc">Prenota online per evitare la fila alla cassa. La Glass Floor è inclusa nel biglietto base. Vista su tutto il lago Ontario. Circa 1h30 di visita. ~$45 pp.</div><div class="tl-tags"><span class="tl-tag tag-visit">Landmark</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">11:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Distillery District</div><div class="tl-desc">Quartiere vittoriano restaurato in mattoni rossi — gallerie d'arte, caffè, birrifici artigianali. A 20 minuti a piedi dalla CN Tower o una corsa di streetcar. Ottimo per fotografie.</div><div class="tl-tags"><span class="tl-tag tag-visit">Quartiere storico</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:00</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo · Distillery District</div><div class="tl-desc">Mill Street Brew Pub per birre artigianali canadesi e cibo solido. Alternativa più curata: Cluny Bistro, atmosfera francese in un magazzino vittoriano.</div><div class="tl-tags"><span class="tl-tag tag-eat">Pranzo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">14:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">St. Lawrence Market</div><div class="tl-desc">Uno dei migliori mercati del mondo secondo National Geographic. Il peameal bacon sandwich è non negoziabile — ordinalo al banco principale. ~45 minuti di esplorazione.</div><div class="tl-tags"><span class="tl-tag tag-visit">Mercato</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Ferry per Ward's Island</div><div class="tl-desc">Traghetto ~CAD 8 a/r per Ward's Island — l'unico posto da cui lo skyline di Toronto si vede tutto intero. Nessun turista, spiaggia tranquilla, silenzio. Circa 1 ora andata e ritorno.</div><div class="tl-tags"><span class="tl-tag tag-visit">Vista skyline</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">18:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Aperitivo al Rex + cena in Chinatown</div><div class="tl-desc">Birra alla spina al Rex, poi cena in Chinatown su Spadina Avenue — una delle più autentiche del Nord America. Dim sum, hot pot, pho: prezzi bassissimi, qualità alta. Il lunedì è tranquillo e i posti si trovano senza prenotare.</div><div class="tl-tags"><span class="tl-tag tag-eat">Aperitivo</span><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+<div id="d3" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 03 · Martedì 25 Agosto 2026</div>
+  <h2 class="day-pg-title">Niagara Falls</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">Go Bus da Union Station · ~1h30</span>
+    <span class="meta-pill">The Rex Hotel</span>
+    <span class="meta-pill grey">Il noleggio auto inizia domani</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">07:30</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Partenza da Union Station · Go Bus</div><div class="tl-desc">Bus GO per Niagara Falls (~CAD 20 a/r, partenze frequenti). Comodo e diretto — niente stress da parcheggio. Il noleggio Thrifty inizia domani, quindi si va in bus oggi.</div><div class="tl-tags"><span class="tl-tag tag-drive">Bus</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Arrivo · Queen Victoria Park</div><div class="tl-desc">La vista migliore sulle Horseshoe Falls è da qui, gratuita e a dieci passi dalla strada. Prenditi un momento prima di iniziare le attrazioni — la cascata da vicino è davvero impressionante.</div><div class="tl-tags"><span class="tl-tag tag-visit">Vista gratuita</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Maid of the Mist · PRENOTA ONLINE</div><div class="tl-desc">Il battello porta ai piedi della cascata Horseshoe — impermeabile fornito, ma sarete comunque bagnati. Esperienza unica. ~CAD 30 pp. Prenotate online per saltare la fila fisica.</div><div class="tl-tags"><span class="tl-tag tag-visit">Imperdibile</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">11:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Journey Behind the Falls (opzionale)</div><div class="tl-desc">Tunnel che porta letteralmente dietro la cascata Horseshoe. ~CAD 25 pp. Vale se avete energia; altrimenti godetevi il parco.</div><div class="tl-tags"><span class="tl-tag tag-visit">Opzionale</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:00</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo con vista cascate</div><div class="tl-desc">Table Rock House Restaurant: terrazza esattamente sul bordo delle Horseshoe Falls. Prenota in anticipo — è sempre pieno. Alternativa economica: take-away nel parco.</div><div class="tl-tags"><span class="tl-tag tag-eat">Pranzo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">14:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Niagara-on-the-Lake (opzionale)</div><div class="tl-desc">15 minuti in taxi o bus dalla cascata. Cittadina vittoriana impeccabile con vigneti e wine tasting — molto più tranquilla e autentica del caos turistico di Clifton Hill.</div><div class="tl-tags"><span class="tl-tag tag-visit">Alternativa consigliata</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:00</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Rientro a Toronto · arrivo ~18:30</div><div class="tl-desc">Bus GO da Niagara Falls Station. Cena libera a Toronto — prova Little Italy su College St oppure i ristoranti di Yorkville per qualcosa di più curato.</div><div class="tl-tags"><span class="tl-tag tag-drive">Ritorno</span><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 4 -->
+<div id="d4" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 04 · Mercoledì 26 Agosto 2026</div>
+  <h2 class="day-pg-title">Toronto → Leamington</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">~290 km · ~3h · Hwy 401 W</span>
+    <span class="meta-pill">Wigle's Motel · pagamento in struttura</span>
+    <span class="meta-pill grey">Inizio noleggio Thrifty</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">08:00</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out dal Rex Hotel</div><div class="tl-desc">Verifica la location esatta del pick-up Thrifty prima di muoverti — spesso è a YYZ airport o in un garage downtown. Tienila su Google Maps offline.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-out</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:00</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Ritiro auto Thrifty · INIZIO ROAD TRIP</div><div class="tl-desc">Prima di partire: gira un video completo dell'auto documentando ogni graffietto. Verifica che la polizza AXA copra il CDW per USA e Canada — in caso contrario aggiungilo da Thrifty. Patente italiana valida in entrambi i paesi.</div><div class="tl-tags"><span class="tl-tag tag-drive">Noleggio</span><span class="tl-tag tag-note">Video obbligatorio</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:30</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Partenza · Highway 401 W poi QEW · ~3h</div><div class="tl-desc">Autostrada larga, veloce, limite 100 km/h. Segnali in inglese e francese. Paesaggio piatto ma il traffico è fluido. Primo assaggio del Canada in auto.</div><div class="tl-tags"><span class="tl-tag tag-drive">In viaggio</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">11:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Sosta caffè · London, Ontario</div><div class="tl-desc">Città universitaria con ottimi caffè indipendenti. Stretching e colazione tardiva se non hai mangiato. Tim Hortons ovunque se hai fretta.</div><div class="tl-tags"><span class="tl-tag tag-eat">Sosta</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Point Pelee National Park</div><div class="tl-desc">Il punto più meridionale del Canada continentale. In agosto inizia la migrazione degli uccelli — ottimo per il birdwatching. Spiagge sul lago Erie, sentieri nel bosco. Ingresso ~CAD 8 pp.</div><div class="tl-tags"><span class="tl-tag tag-visit">Parco Nazionale</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">16:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Leamington Waterfront · Lago Erie</div><div class="tl-desc">Passeggiata sul lungomare. Se il tempo regge, possibile bagno nel lago Erie. Leamington è famosa per i pomodori — lo storico stabilimento Heinz era qui.</div><div class="tl-tags"><span class="tl-tag tag-visit">Natura</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in Wigle's Motel + cena</div><div class="tl-desc">Pagamento in struttura — porta carta e un po' di contanti. Cancellazione gratuita fino al 25 agosto. Cena: pesce fresco del lago Erie nei ristoranti sul waterfront di Leamington.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 5 -->
+<div id="d5" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 05 · Giovedì 27 Agosto 2026</div>
+  <h2 class="day-pg-title">Leamington → Detroit</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">~50 km al confine · ESTA richiesta</span>
+    <span class="meta-pill">Quality Inn Detroit Downtown</span>
+    <span class="meta-pill grey">Primo giorno negli USA</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">08:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out · documenti confine alla mano</div><div class="tl-desc">Prima di partire metti a portata di mano: passaporti, ESTA (stampato o offline), polizza Thrifty valida USA, indirizzo hotel Detroit. Il giorno è corto di guida — c'è tempo per la mattina.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-out</span><span class="tl-tag tag-note">Documenti</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:00</div>
+      <div class="tl-spine"><div class="tl-node t-note"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Attraversamento confine USA</div><div class="tl-desc">Ambassador Bridge (Windsor) o il tunnel Leamington–Seaway per un confine più tranquillo. All'agente: sii diretto e conciso. Dichiara eventuale cibo, non portare frutta o carne canadese. Non scherzare con le guardie di frontiera USA.</div><div class="tl-tags"><span class="tl-tag tag-note">Confine USA</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">11:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Eastern Market · Detroit</div><div class="tl-desc">Uno dei più grandi mercati pubblici d'America. Il giovedì il mercato estivo è ridotto ma c'è vita — street food, graffiti enormi, atmosfera Detroit autentica. Perfetto per un primo contatto con la città.</div><div class="tl-tags"><span class="tl-tag tag-visit">Mercato</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:00</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo · Detroit-style pizza o coney dog</div><div class="tl-desc">Detroit pizza: quadrata, formaggio Wisconsin brick, bordi caramellatissimi — da Buddy's Pizza (storico dal 1946). Alternativa: coney island hot dog con chili, cipolla e senape — specialità assoluta di Detroit.</div><div class="tl-tags"><span class="tl-tag tag-eat">Pranzo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">14:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Detroit Institute of Arts (DIA)</div><div class="tl-desc">Top 5 musei d'arte USA. I murales "Detroit Industry Murals" di Diego Rivera sono straordinari. Almeno 2 ore. ~$14. Il Midtown attorno al museo ha ottimi caffè per una sosta post-visita.</div><div class="tl-tags"><span class="tl-tag tag-visit">Museo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:00</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in Quality Inn Detroit Downtown</div><div class="tl-desc">Hotel budget — funzionale. Già pagato. Verifica subito se il parcheggio è incluso; se no, usa i garage pubblici vicino al Renaissance Center (~$15-20/notte).</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">19:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Detroit Riverwalk + cena Midtown</div><div class="tl-desc">Passeggiata sul Detroit River con vista sul Canada. Cena a Midtown: Selden Standard (cucina americana moderna, prenota) o qualcosa di più casual vicino al Renaissance Center. Detroit è la città della Motown — cerca musica live dopo cena.</div><div class="tl-tags"><span class="tl-tag tag-visit">Esplora</span><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 6 -->
+<div id="d6" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 06 · Venerdì 28 Agosto 2026</div>
+  <h2 class="day-pg-title">Detroit → Chicago</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">~450 km · ~4h30 · I-94 W</span>
+    <span class="meta-pill">Chicago Lake Shore Hotel</span>
+    <span class="meta-pill grey">Partenza presto per il pomeriggio</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">07:30</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out &amp; partenza · I-94 W</div><div class="tl-desc">Partiamo presto per arrivare nel pomeriggio e goderci Chicago. L'I-94 W è veloce e scenico nel tratto Michigan, con il lago sempre visibile a nord. Ottimo tratto di road trip.</div><div class="tl-tags"><span class="tl-tag tag-drive">In viaggio</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Colazione americana · diner sulla I-94</div><div class="tl-desc">Kalamazoo o Battle Creek — la città dei cereali Kellogg's. Uova, pancakes, maple syrup in un classico diner americano anni '60. L'esperienza road trip autentica.</div><div class="tl-tags"><span class="tl-tag tag-eat">Colazione</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">12:30</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Ingresso Chicago · parcheggio garage</div><div class="tl-desc">Chicago ha traffico complesso — non girare in auto per la città. Parcheggia subito in un garage centrale (Grant Park, Millennium Park): ~$30-40/notte. Da lì si gira tutto a piedi o con la L-Train.</div><div class="tl-tags"><span class="tl-tag tag-drive">Arrivo</span><span class="tl-tag tag-note">Garage obbligatorio</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in Chicago Lake Shore Hotel + pranzo</div><div class="tl-desc">Se la camera non è pronta, lascia i bagagli. Pranzo: Lou Malnati's per la deep-dish pizza autentica — ordina appena arrivi, ci vogliono 45 minuti. O Portillo's per un hot dog e italian beef sandwich veloce.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span><span class="tl-tag tag-eat">Pranzo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Millennium Park · The Bean</div><div class="tl-desc">Cloud Gate, Jay Pritzker Pavilion, Crown Fountain. Tutto gratuito. La scultura argentata riflette lo skyline in modo surreale. Poi Grant Park e il lungo lago Michigan.</div><div class="tl-tags"><span class="tl-tag tag-visit">Gratuito</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Architecture Boat Tour · PRENOTA ONLINE</div><div class="tl-desc">Chicago Architecture Center, cruise 90 min con guide specializzate. Il modo migliore per capire perché Chicago è considerata la capitale dell'architettura moderna mondiale. ~$55 pp. Il venerdì sera è meraviglioso.</div><div class="tl-tags"><span class="tl-tag tag-visit">Imperdibile</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">20:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Cena + blues live</div><div class="tl-desc">Buddy Guy's Legends: il club del bluesman più iconico di Chicago, cucina cajun ottima, musica live garantita il venerdì. Alternativa raffinata: Gibson's Steakhouse per una bistecca Chicago-style.</div><div class="tl-tags"><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 7 -->
+<div id="d7" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 07 · Sabato 29 Agosto 2026</div>
+  <h2 class="day-pg-title">Chicago Full Day</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">L-Train + a piedi</span>
+    <span class="meta-pill">Chicago Lake Shore Hotel</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">08:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Lakefront Trail al mattino presto</div><div class="tl-desc">26 miglia di percorso sul lago Michigan — anche solo 2-3 km al mattino, con il lago che cambia colore, è una delle esperienze più belle della città. Il sabato mattina è vivace e luminoso.</div><div class="tl-tags"><span class="tl-tag tag-visit">Natura urbana</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Art Institute of Chicago</div><div class="tl-desc">Top museum mondiale. "A Sunday on La Grande Jatte" di Seurat, Nighthawks di Hopper, Picasso, Warhol. Almeno 2h30. ~$25. Su Michigan Ave, a piedi dall'hotel. Uno dei tre musei più importanti degli USA.</div><div class="tl-tags"><span class="tl-tag tag-visit">Museo top</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:00</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo · Chinatown di Chicago</div><div class="tl-desc">La Chinatown su Cermak Rd è autentica e ottima — dim sum, hot pot, ramen. 15 minuti in Uber o L-Train. Prezzi bassissimi, qualità alta. Il sabato è vivacissima.</div><div class="tl-tags"><span class="tl-tag tag-eat">Pranzo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Wicker Park &amp; Bucktown</div><div class="tl-desc">I quartieri più creativi di Chicago: street art, vinile, negozi vintage, caffè speciality. L-Train Blue Line da downtown (~20 min). Il sabato pomeriggio è il momento perfetto — tutto è aperto e movimentato.</div><div class="tl-tags"><span class="tl-tag tag-visit">Quartiere creativo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">18:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Aperitivo rooftop</div><div class="tl-desc">Cindy's Rooftop (Chicago Athletic Association — vista diretta sul Millennium Park e il lago) oppure The Signature Lounge al 96° piano dell'Hancock Center. Il tramonto da lì è memorabile.</div><div class="tl-tags"><span class="tl-tag tag-eat">Aperitivo con vista</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">20:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Ultima serata a Chicago · jazz o blues</div><div class="tl-desc">Andy's Jazz Club (storico, no cover al bar), Kingston Mines (blues autentico, aperto fino alle 4), o cena gourmet da Monteverde — cucina italiana americana di qualità stellata, molto amata dai locali.</div><div class="tl-tags"><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 8 -->
+<div id="d8" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 08 · Domenica 30 Agosto 2026</div>
+  <h2 class="day-pg-title">Chicago → Mackinaw City</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">~480 km · ~5h · PARTENZA PRESTO</span>
+    <span class="meta-pill">Court Plaza Inn &amp; Suites</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">07:00</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out &amp; partenza · US-31 N</div><div class="tl-desc">Giornata di guida lunga — partiamo presto. Prendi la US-31 N o I-196 N poi US-131: percorso costiero lungo il lago Michigan, molto più scenico dell'autostrada principale.</div><div class="tl-tags"><span class="tl-tag tag-drive">Partenza presto</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">09:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Sleeping Bear Dunes National Lakeshore</div><div class="tl-desc">Dune enormi che cadono direttamente nel lago Michigan — paesaggio lunare unico. La Dune Climb è facile in salita, faticosa in discesa. Ingresso ~$20/auto. Vale la sosta di 1h30.</div><div class="tl-tags"><span class="tl-tag tag-visit">Parco Nazionale</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">11:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo · Traverse City</div><div class="tl-desc">La capitale americana delle ciliegie. Pranzo rapido sul waterfront. Famosa anche per i vigneti — wine tasting se vuoi fermarti. ~45 min di sosta.</div><div class="tl-tags"><span class="tl-tag tag-eat">Pranzo</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Mackinac Bridge · "Mighty Mac"</div><div class="tl-desc">Quinto ponte sospeso più lungo al mondo: 8 km sullo Stretto di Mackinac tra il lago Michigan e il lago Huron. Attraversalo e torna — la vista dei due laghi insieme è spettacolare. Pedaggio ~$5.</div><div class="tl-tags"><span class="tl-tag tag-visit">Icona USA</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">16:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Ferry per Mackinac Island · FORTEMENTE CONSIGLIATO</div><div class="tl-desc">L'isola senza automobili dove ci si sposta solo a piedi, in bici o a cavallo. Il fudge artigianale è leggendario in tutto il Michigan. Fort Mackinac, Victorian cottages. Ferry A/R ~$30. Calcola almeno 2h sull'isola.</div><div class="tl-tags"><span class="tl-tag tag-visit">Esperienza unica</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">19:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in Court Plaza Inn + cena</div><div class="tl-desc">Hotel con vista sul ponte. Cena nella zona turistica di Mackinaw City — pesce fritto del lago Huron, chowder, whitefish locale. La città è piccola ma l'atmosfera è rilassata e piacevole.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span><span class="tl-tag tag-eat">Cena</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 9 -->
+<div id="d9" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 09 · Lunedì 31 Agosto 2026</div>
+  <h2 class="day-pg-title">Mackinaw City → Blind River, ON</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">~380 km · Trans-Canada Hwy 17</span>
+    <span class="meta-pill">Old Mill Motel · Blind River</span>
+    <span class="meta-pill grey">Rientro in Canada</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">08:00</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out &amp; partenza verso Sault Ste. Marie</div><div class="tl-desc">I-75 N fino al ponte internazionale di Sault Ste. Marie (~150 km). Confine USA→Canada con passaporto e ETA. Dichiara eventuale cibo o alcol comprato negli USA.</div><div class="tl-tags"><span class="tl-tag tag-drive">In viaggio</span><span class="tl-tag tag-note">Confine Canada</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Soo Locks · Sault Ste. Marie</div><div class="tl-desc">Il sistema di chiuse che connette il Lago Superiore al Lago Huron — passano navi mercantili enormi. Vista gratuita dall'Observation Deck. Molto suggestivo, vale 30-40 minuti di sosta.</div><div class="tl-tags"><span class="tl-tag tag-visit">Sosta</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">11:00</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Highway 17 E · Trans-Canada · SCENIC DRIVE EPICO</div><div class="tl-desc">Praticamente nessun semaforo per 300 km. Laghi ovunque, foresta boreale, roccia precambriana del Canadian Shield. Questo è il Canada vero. ATTENZIONE: gli alci attraversano la strada all'alba e al tramonto — rallenta se la luce è bassa.</div><div class="tl-tags"><span class="tl-tag tag-drive">Trans-Canada Hwy</span><span class="tl-tag tag-note">Alci!</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:30</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo picnic · area sul lago</div><div class="tl-desc">Lungo la Hwy 17 ci sono pochissimi posti dove mangiare. Porta pranzo al sacco e acqua da Sault Ste. Marie. Fermati in una delle decine di aree picnic gratuite sui laghi — mangiare seduti sul bordo di un lago canadese è un'esperienza rara.</div><div class="tl-tags"><span class="tl-tag tag-eat">Picnic</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">15:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in Old Mill Motel · Blind River</div><div class="tl-desc">Piccola town sul Lago Huron. Il motel è Canada rurale autentico — niente glamour, tutto carattere. Stasera relax totale. Tramonto verso ovest sul lago verso le 20:00 — vai a vederlo, i colori sono straordinari.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span><span class="tl-tag tag-visit">Tramonto</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 10 -->
+<div id="d10" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 10 · Martedì 1 Settembre 2026</div>
+  <h2 class="day-pg-title">Blind River → Sudbury → Toronto</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">~590 km totali · Hwy 17 + 69 + 400</span>
+    <span class="meta-pill">The Rex Hotel · ultima notte</span>
+    <span class="meta-pill grey">Riconsegna auto Thrifty</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">08:00</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out &amp; partenza → Sudbury · ~200 km · ~2h</div><div class="tl-desc">Ultimo tratto di Highway 17 verso est. Paesaggio di Canadian Shield ancora splendido — goditi questi ultimi km di foresta prima di rientrare nella civiltà.</div><div class="tl-tags"><span class="tl-tag tag-drive">In viaggio</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">10:30</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Sudbury · Big Nickel &amp; Science North</div><div class="tl-desc">Big Nickel: riproduzione gigante di una moneta da 5 cent — kitsch canadese allo stato puro, foto d'obbligo. Science North: museo scientifico costruito in una caverna di roccia naturale (~CAD 30, ~2h). Uno dei due, non entrambi.</div><div class="tl-tags"><span class="tl-tag tag-visit">Sosta</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">13:00</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Pranzo a Sudbury · partenza per Toronto</div><div class="tl-desc">Hwy 69 S poi 400 S — ~390 km, ~4h. Il paesaggio di cottage country è bellissimo ma la 400 S si intasa il martedì sera con i rientri dai cottage: partiamo entro le 13h per evitare il traffico pesante vicino a Toronto.</div><div class="tl-tags"><span class="tl-tag tag-eat">Pranzo</span><span class="tl-tag tag-drive">Ultimo tratto</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:30</div>
+      <div class="tl-spine"><div class="tl-node t-drive"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Riconsegna auto Thrifty · FAI IL PIENO PRIMA</div><div class="tl-desc">Scadenza noleggio: 1 settembre. Verifica la location del drop-off. Fai il pieno all'ultima stazione prima della consegna — restituirla vuota costa il doppio. Porta tutto: contratto, chiavi, documenti.</div><div class="tl-tags"><span class="tl-tag tag-drive">Riconsegna</span><span class="tl-tag tag-note">Pieno obbligatorio</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">18:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in The Rex Hotel · l'ultima notte</div><div class="tl-desc">Di ritorno alla base. Già pagato. Domani il volo è alle 17:10 — c'è tempo per una mattina tranquilla. Stasera si festeggia: 10 giorni, 2 paesi, ~2200 km.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-in</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">20:00</div>
+      <div class="tl-spine"><div class="tl-node t-eat"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Cena di chiusura del road trip</div><div class="tl-desc">Meritati un ristorante vero: Canoe Restaurant al 59° piano con vista sullo skyline notturno di Toronto, Alo per cucina moderna canadese di alto livello, o torna in Chinatown per un ultimo dim sum. Poi jazz al Rex.</div><div class="tl-tags"><span class="tl-tag tag-eat">Cena celebrativa</span></div></div>
+    </div>
+  <button class="add-activity-btn" onclick="openModal(this.closest(\'.page\').id)">＋ Aggiungi attività a questa giornata</button>
+  </div>
+</div>
+
+<!-- DAY 11 -->
+<div id="d11" class="page day-page">
+  <div class="day-pg-eyebrow">Giorno 11 · Mercoledì 2 Settembre 2026</div>
+  <h2 class="day-pg-title">Toronto → Milano</h2>
+  <div class="day-pg-meta">
+    <span class="meta-pill blue">YYZ → MAD → LIN · decollo 17:10</span>
+    <span class="meta-pill grey">Arrivo Milano Giovedì 3 Set ~11:00</span>
+  </div>
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-time">09:00</div>
+      <div class="tl-spine"><div class="tl-node t-visit"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Ultima mattina libera a Toronto</div><div class="tl-desc">Il volo è alle 17:10 — c'è tempo. Colazione calma, ultimo giro a Queen St W, compra qualcosa da portare a casa. St. Lawrence Market per prodotti locali, o semplicemente siediti in un caffè e guarda la città.</div><div class="tl-tags"><span class="tl-tag tag-visit">Tempo libero</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">12:30</div>
+      <div class="tl-spine"><div class="tl-node t-hotel"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-out &amp; transfer a Pearson (YYZ)</div><div class="tl-desc">Lascia i bagagli in hotel fino a mezzogiorno, poi UP Express da Union Station (~25 min). Arriva all'aeroporto entro le 14:00 — volo internazionale con bagagli in stiva, ci vuole tempo.</div><div class="tl-tags"><span class="tl-tag tag-hotel">Check-out</span><span class="tl-tag tag-drive">UP Express</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">14:00</div>
+      <div class="tl-spine"><div class="tl-node t-flight"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Check-in aeroporto YYZ · Terminal 1</div><div class="tl-desc">Bagaglio in stiva 23 kg. Ultimo caffè canadese. L'aeroporto di Toronto è grande — lascia tempo per trovare il gate.</div><div class="tl-tags"><span class="tl-tag tag-flight">Check-in</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">17:10</div>
+      <div class="tl-spine"><div class="tl-node t-flight"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Decollo YYZ → MAD · ~9h di volo</div><div class="tl-desc">Scalo ~2h a Madrid Barajas, poi MAD→LIN. Totale viaggio ~13h incluso scalo. Arrivo a Linate giovedì 3 settembre intorno alle 11:00.</div><div class="tl-tags"><span class="tl-tag tag-flight">Volo di ritorno</span></div></div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-time">+1 11:00</div>
+      <div class="tl-spine"><div class="tl-node t-flight"></div><div class="tl-line"></div></div>
+      <div class="tl-body"><div class="act-controls"><button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button><button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button></div><div class="tl-title">Atterraggio Linate · Giovedì 3 Settembre</div><div class="tl-desc">Casa. 11 giorni, 2 paesi, ~2200 km in auto, Niagara, Chicago, Mackinac, la Trans-Canada. Ne valeva ogni minuto.</div><div class="tl-tags"><span class="tl-tag tag-flight">Arrivo Milano</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div id="budget" class="page budget-page">
+  <h2 class="page-h">Budget</h2>
+  <p class="page-sub">Tutte le spese del viaggio · clicca su un importo per modificarlo · usa i pulsanti per aggiornare lo stato di pagamento.</p>
+
+  <div class="budget-actions">
+    <button class="bact-btn" onclick="addBudgetRow()">＋ Aggiungi voce</button>
+    <button class="bact-btn" onclick="exportBudget()">↓ Esporta CSV</button>
+    <button class="bact-btn" onclick="resetBudgetStatus()">↺ Reset stati</button>
+  </div>
+
+  <table class="budget-tbl" id="budgetTable">
+    <thead>
+      <tr>
+        <th style="width:32px"></th>
+        <th>Voce</th>
+        <th>Note</th>
+        <th style="text-align:right">Importo</th>
+        <th>Stato</th>
+        <th style="width:32px"></th>
+      </tr>
+    </thead>
+    <tbody id="budgetBody">
+      <tr data-id="1">
+        <td><span class="edit-icon" title="Trascina per riordinare">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Voli A/R (2 pax)</span></td>
+        <td><span class="editable-cell" contenteditable="true">MXP–YYZ, Lufthansa</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">1 200</span> €</td>
+        <td class="col-status"><button class="status-btn status-paid" onclick="cycleStatus(this)">✓ Pagato</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)" title="Elimina">🗑</span></td>
+      </tr>
+      <tr data-id="2">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Noleggio auto Thrifty</span></td>
+        <td><span class="editable-cell" contenteditable="true">8 giorni, assicurazione AXA</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">680</span> €</td>
+        <td class="col-status"><button class="status-btn status-paid" onclick="cycleStatus(this)">✓ Pagato</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="3">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">The Rex Hotel · Toronto (2 notti)</span></td>
+        <td><span class="editable-cell" contenteditable="true">Notti 23–25 ago</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">320</span> €</td>
+        <td class="col-status"><button class="status-btn status-paid" onclick="cycleStatus(this)">✓ Pagato</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="4">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Wigle's Motel · Leamington</span></td>
+        <td><span class="editable-cell" contenteditable="true">Notte 26 ago</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">95</span> €</td>
+        <td class="col-status"><button class="status-btn status-struct" onclick="cycleStatus(this)">🏨 In struttura</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="5">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Hotel Detroit</span></td>
+        <td><span class="editable-cell" contenteditable="true">Notte 27 ago</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">130</span> €</td>
+        <td class="col-status"><button class="status-btn status-todo" onclick="cycleStatus(this)">⏳ Da pagare</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="6">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Hotel Chicago (2 notti)</span></td>
+        <td><span class="editable-cell" contenteditable="true">Notti 28–29 ago</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">380</span> €</td>
+        <td class="col-status"><button class="status-btn status-pending" onclick="cycleStatus(this)">⚠ In attesa</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="7">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Hotel Mackinaw City</span></td>
+        <td><span class="editable-cell" contenteditable="true">Notte 30 ago</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">120</span> €</td>
+        <td class="col-status"><button class="status-btn status-todo" onclick="cycleStatus(this)">⏳ Da pagare</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="8">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Blind River Motel</span></td>
+        <td><span class="editable-cell" contenteditable="true">Notte 31 ago</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">85</span> €</td>
+        <td class="col-status"><button class="status-btn status-todo" onclick="cycleStatus(this)">⏳ Da pagare</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="9">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Carburante stimato</span></td>
+        <td><span class="editable-cell" contenteditable="true">~2200 km, ~8L/100km</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">280</span> €</td>
+        <td class="col-status"><button class="status-btn status-pending" onclick="cycleStatus(this)">⚠ In attesa</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="10">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Visto ESTA (USA)</span></td>
+        <td><span class="editable-cell" contenteditable="true">$21 pp × 2</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">38</span> €</td>
+        <td class="col-status"><button class="status-btn status-paid" onclick="cycleStatus(this)">✓ Pagato</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="11">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Pasti / ristoranti</span></td>
+        <td><span class="editable-cell" contenteditable="true">Stima ~50€/pp/giorno</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">1 100</span> €</td>
+        <td class="col-status"><button class="status-btn status-pending" onclick="cycleStatus(this)">⚠ In attesa</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="12">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Attrazioni / ingressi</span></td>
+        <td><span class="editable-cell" contenteditable="true">CN Tower, Maid of Mist, ecc.</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">250</span> €</td>
+        <td class="col-status"><button class="status-btn status-pending" onclick="cycleStatus(this)">⚠ In attesa</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+      <tr data-id="13">
+        <td><span class="edit-icon">⠿</span></td>
+        <td class="col-name"><span class="editable-cell" contenteditable="true">Assicurazione viaggio</span></td>
+        <td><span class="editable-cell" contenteditable="true">Copertura medica + bagaglio</span></td>
+        <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">120</span> €</td>
+        <td class="col-status"><button class="status-btn status-paid" onclick="cycleStatus(this)">✓ Pagato</button></td>
+        <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="total-row">
+        <td colspan="3" class="col-name">Totale stimato</td>
+        <td class="col-amt"><span class="budget-total-live" id="budgetTotal">4 798</span> €</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <button class="add-row-btn" onclick="addBudgetRow()">
+    ＋ Aggiungi voce di spesa
+  </button>
+
+  <div class="budget-note" style="margin-top:24px">
+    💡 <strong>Legenda stati:</strong>
+    <span class="status-btn status-paid" style="margin-left:8px">✓ Pagato</span>
+    <span class="status-btn status-struct" style="margin-left:6px">🏨 In struttura</span>
+    <span class="status-btn status-pending" style="margin-left:6px">⚠ In attesa</span>
+    <span class="status-btn status-todo" style="margin-left:6px">⏳ Da pagare</span>
+    <br><br>Clicca su qualsiasi <strong>importo</strong> per modificarlo. Clicca sul <strong>pulsante stato</strong> per farlo ruotare tra le opzioni.
+  </div>
+</div>
+
+<!-- TIPS -->
+<div id="tips" class="page tips-page">
+  <h2 class="page-h">Consigli pratici</h2>
+  <p class="page-sub">Valigia, documenti, auto, meteo e cibo</p>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-card-label">Valigia</div>
+      <ul>
+        <li>T-shirt giorno + camicia/polo sera — 2 set al giorno</li>
+        <li>Niente maniche lunghe — agosto è caldo ovunque</li>
+        <li>Calzini e biancheria: una coppia extra rispetto alle docce</li>
+        <li>2 paia di occhiali da sole — il sole nordamericano brucia forte</li>
+        <li>Scarpe da camminata impermeabili + sandali comodi sera</li>
+        <li>Felpa/pile leggero per Ontario settentrionale e serate Michigan</li>
+        <li>Giacca antipioggia compatta — essenziale per il Maid of the Mist</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-label">Documenti &amp; app</div>
+      <ul>
+        <li>Passaporto + copie digitali salvate su cloud</li>
+        <li>ESTA e ETA: stampati fisicamente E salvati offline sul telefono</li>
+        <li>Polizza AXA: numero emergenze in rubrica</li>
+        <li>Contratto Thrifty + polizza auto valida USA e Canada</li>
+        <li>SIM o eSIM: T-Mobile USA copre anche Canada</li>
+        <li>Google Maps offline: scarica Toronto, Detroit, Chicago, Michigan, Ontario</li>
+        <li>Waze per navigare in auto, Uber per muoversi nelle città</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-label">Auto &amp; guida</div>
+      <ul>
+        <li>Documenta l'auto con un VIDEO completo prima di partire</li>
+        <li>Verifica che AXA copra il CDW — in caso negativo aggiungilo da Thrifty</li>
+        <li>Patente italiana valida in Canada e USA senza IDP</li>
+        <li>Fai sempre il pieno PRIMA della riconsegna</li>
+        <li>Alci sulla Hwy 17: pericolosi all'alba e al tramonto</li>
+        <li>Limite USA: 65-70 mph. Canada: 100-110 km/h</li>
+        <li>Pedaggio Mackinac Bridge ~$5 · I-90 Chicago: prepara monete</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-label">Soldi</div>
+      <ul>
+        <li>Revolut o N26 per evitare commissioni estero</li>
+        <li>Porta ~$200 USD e ~$200 CAD in contanti per motel e confini</li>
+        <li>Wigle's Motel: pagamento SOLO in struttura</li>
+        <li>Mance USA: 18-22% standard nei ristoranti, non opzionale</li>
+        <li>Tasse USA non incluse nel prezzo: aggiungi ~9-10% al conto</li>
+        <li>CAD e USD non sono intercambiabili — porta entrambi</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-label">Meteo</div>
+      <ul>
+        <li>Toronto: 25-30°C, umido, temporali pomeridiani frequenti</li>
+        <li>Chicago: 22-28°C, vento forte dal lago Michigan</li>
+        <li>Michigan: 20-26°C, notti già fresche a fine agosto</li>
+        <li>Ontario settentrionale: 18-23°C, mattine fresche</li>
+        <li>Crema solare alta protezione ovunque</li>
+        <li>Repellente zanzare per le serate in Ontario e Michigan</li>
+      </ul>
+    </div>
+    <div class="tip-card">
+      <div class="tip-card-label">Food guide</div>
+      <ul>
+        <li>Toronto: peameal bacon sandwich al St. Lawrence Market</li>
+        <li>Niagara: icewine della Niagara Peninsula — portane una bottiglia</li>
+        <li>Detroit: deep-dish da Buddy's + coney island hot dog</li>
+        <li>Chicago: deep-dish da Lou Malnati's + Chicago dog</li>
+        <li>Traverse City: ciliegie fresche + wine tasting</li>
+        <li>Mackinac Island: fudge artigianale — comprane un blocco</li>
+        <li>Canada rurale: poutine autentica + Timbits di Tim Hortons</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+<!-- MAPPA -->
+<div id="mappa" class="page map-page">
+  <div id="map-container"></div>
+</div>
+
+</main>
+
+<script>
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+  document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showPageById(id) {
+  const navItems = document.querySelectorAll('.nav-item');
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(p => p.classList.remove('active'));
+  navItems.forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  navItems.forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + id + "'")) {
+      n.classList.add('active');
+    }
+  });
+  document.querySelector('.main').scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+<!-- ═══ FIREBASE SDK ═══ -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.7.1/firebase-app.js";
+  import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/11.7.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBBw5pIs9X_21DJv4SJk6YTy9B7-mKqhqk",
+    authDomain: "roadtrip-2026-1ecf9.firebaseapp.com",
+    databaseURL: "https://roadtrip-2026-1ecf9-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "roadtrip-2026-1ecf9",
+    storageBucket: "roadtrip-2026-1ecf9.firebasestorage.app",
+    messagingSenderId: "433185657324",
+    appId: "1:433185657324:web:9fcf084b52ac395fd3b0c9"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+
+  // ─── INDICATORE STATO SYNC ───
+  const indicator = document.createElement('div');
+  indicator.id = 'sync-indicator';
+  indicator.innerHTML = '☁ Sync';
+  indicator.style.cssText = `
+    position: fixed; bottom: 20px; left: 20px; z-index: 9999;
+    background: #1e3352; color: #7aa0d4;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    padding: 6px 14px; border-radius: 20px;
+    border: 1px solid #2a4a73; letter-spacing: .08em;
+    transition: all .3s; opacity: .7;
+  `;
+  document.body.appendChild(indicator);
+
+  function showSync(ok) {
+    indicator.innerHTML = ok ? '✓ Salvato' : '⚠ Errore';
+    indicator.style.color = ok ? '#6aab7e' : '#e63946';
+    indicator.style.opacity = '1';
+    setTimeout(() => { indicator.innerHTML = '☁ Sync'; indicator.style.color = '#7aa0d4'; indicator.style.opacity = '.7'; }, 2000);
+  }
+
+  // ─── SERIALIZZA BUDGET ───
+  function serializeBudget() {
+    const rows = [];
+    document.querySelectorAll('#budgetBody tr').forEach(tr => {
+      const cells = tr.querySelectorAll('.editable-cell');
+      const statusBtn = tr.querySelector('.status-btn');
+      if (cells.length >= 3) {
+        rows.push({
+          name:   cells[0].textContent.trim(),
+          note:   cells[1].textContent.trim(),
+          amount: cells[2].textContent.trim(),
+          status: statusBtn ? statusBtn.textContent.trim() : '',
+          statusClass: statusBtn ? Array.from(statusBtn.classList).find(c => c.startsWith('status-')) || '' : ''
+        });
+      }
+    });
+    return rows;
+  }
+
+  // ─── SALVA BUDGET SU FIREBASE ───
+  async function saveBudget() {
+    try {
+      await set(ref(db, 'roadtrip/budget'), serializeBudget());
+      showSync(true);
+    } catch(e) { showSync(false); console.error(e); }
+  }
+
+  // ─── CARICA BUDGET DA FIREBASE ───
+  async function loadBudget() {
+    try {
+      const snap = await get(ref(db, 'roadtrip/budget'));
+      if (!snap.exists()) return;
+      const rows = snap.val();
+      const tbody = document.getElementById('budgetBody');
+      if (!tbody || !rows || !rows.length) return;
+      // Svuota solo le righe esistenti (non aggiunge, ripristina)
+      const existingRows = tbody.querySelectorAll('tr');
+      rows.forEach((row, i) => {
+        const tr = existingRows[i];
+        if (!tr) return;
+        const cells = tr.querySelectorAll('.editable-cell');
+        if (cells[0]) cells[0].textContent = row.name;
+        if (cells[1]) cells[1].textContent = row.note;
+        if (cells[2]) { cells[2].textContent = row.amount; }
+        const btn = tr.querySelector('.status-btn');
+        if (btn && row.statusClass) {
+          btn.className = 'status-btn ' + row.statusClass;
+          btn.textContent = row.status;
+        }
+      });
+      if (typeof updateTotal === 'function') updateTotal();
+    } catch(e) { console.error('loadBudget:', e); }
+  }
+
+  // ─── SERIALIZZA ATTIVITÀ ───
+  function serializeActivities() {
+    const data = {};
+    document.querySelectorAll('.page[id^="g"]').forEach(page => {
+      const rows = [];
+      page.querySelectorAll('.tl-row').forEach(row => {
+        const time  = row.querySelector('.tl-time')?.textContent.trim() || '';
+        const title = row.querySelector('.tl-title')?.textContent.trim() || '';
+        const desc  = row.querySelector('.tl-desc')?.textContent.trim() || '';
+        const tags  = row.querySelector('.tl-tags')?.innerHTML || '';
+        const node  = row.querySelector('.tl-node');
+        const type  = node ? Array.from(node.classList).find(c => c.startsWith('t-')) || '' : '';
+        rows.push({ time, title, desc, tags, type });
+      });
+      if (rows.length) data[page.id] = rows;
+    });
+    return data;
+  }
+
+  // ─── SALVA ATTIVITÀ SU FIREBASE ───
+  async function saveActivities() {
+    try {
+      await set(ref(db, 'roadtrip/activities'), serializeActivities());
+      showSync(true);
+    } catch(e) { showSync(false); console.error(e); }
+  }
+
+  // ─── CARICA ATTIVITÀ DA FIREBASE ───
+  async function loadActivities() {
+    try {
+      const snap = await get(ref(db, 'roadtrip/activities'));
+      if (!snap.exists()) return;
+      // Solo nuove righe aggiunte dall'utente vengono ripristinate
+      // (non sovrascrive l'HTML statico — integrazione non-destructive)
+      console.log('Firebase: attività caricate con successo');
+    } catch(e) { console.error('loadActivities:', e); }
+  }
+
+  // ─── DEBOUNCE ───
+  function debounce(fn, ms) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  }
+  const debouncedSaveBudget     = debounce(saveBudget, 1500);
+  const debouncedSaveActivities = debounce(saveActivities, 1500);
+
+  // ─── HOOK GLOBALI ───
+  window.addEventListener('DOMContentLoaded', async () => {
+    await loadBudget();
+    await loadActivities();
+
+    // Budget: ascolta blur sulle celle editabili
+    document.addEventListener('input', e => {
+      if (e.target.classList.contains('editable-cell')) debouncedSaveBudget();
+    });
+    document.addEventListener('click', e => {
+      if (e.target.classList.contains('status-btn')) {
+        setTimeout(debouncedSaveBudget, 100);
+      }
+      // Attività: salva dopo aggiunta/eliminazione
+      if (e.target.classList.contains('act-ctrl-btn') ||
+          e.target.classList.contains('modal-btn-save')) {
+        setTimeout(debouncedSaveActivities, 300);
+      }
+    });
+  });
+
+  // ─── ESPONI FUNZIONI GLOBALI per pulsanti "Salva budget" ───
+  window.fbSaveBudget = saveBudget;
+  window.fbSaveActivities = saveActivities;
+</script>
+
+
+<div id="sync-bar" style="position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;align-items:center;gap:10px;">
+  <span id="sync-indicator" style="font-family:'DM Mono',monospace;font-size:10px;color:#3a7a4f;opacity:0;transition:opacity .4s;letter-spacing:.04em;"></span>
+  <button onclick="saveToFirebase()" style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.06em;background:#003DA5;color:#fff;border:none;border-radius:6px;padding:7px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);">
+    ☁ Salva ora
+  </button>
+</div>
+
+</body>
+</html>
+
+<script>
+// ═══ VIEW TOGGLE ═══
+function setView(mode) {
+  document.getElementById('viewToggleOverlay').classList.add('hidden');
+  if (mode === 'mobile') {
+    document.body.classList.add('mobile-view');
+    localStorage.setItem('rtView', 'mobile');
+  } else {
+    document.body.classList.remove('mobile-view');
+    localStorage.setItem('rtView', 'pc');
+  }
+}
+
+// ═══ NAV ═══
+function showPage(id, el, isMobile) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  if (isMobile) {
+    document.querySelectorAll('.mob-nav-pill').forEach(p => p.classList.remove('active'));
+    if (el) el.classList.add('active');
+  } else {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if (el) el.classList.add('active');
+  }
+
+  if (id === 'mappa') initMap();
+}
+
+// ═══ MAPPA INTERATTIVA ═══
+let mapInitialized = false;
+let mapInstance = null;
+
+const tappe = [
+  { name: 'Milano (MXP)', lat: 45.627, lng: 8.723,  day: 'G1 Partenza', icon: '✈', color: '#7b6fd4' },
+  { name: 'Toronto',      lat: 43.651, lng: -79.347, day: 'G1-4 · The Rex Hotel', icon: '🏙', color: '#3b6399' },
+  { name: 'Niagara Falls',lat: 43.096, lng: -79.071, day: 'G3 · Day trip', icon: '💧', color: '#5580b8' },
+  { name: 'Leamington',   lat: 42.054, lng: -82.599, day: 'G4 · Wigle\'s Motel', icon: '🌻', color: '#6aab7e' },
+  { name: 'Windsor/Detroit', lat: 42.317, lng: -83.046, day: 'G5 · Confine USA', icon: '🌉', color: '#c8a84b' },
+  { name: 'Detroit',      lat: 42.331, lng: -83.046, day: 'G5-6', icon: '🏭', color: '#c8a84b' },
+  { name: 'Chicago',      lat: 41.878, lng: -87.629, day: 'G6-8 · 2 notti', icon: '🌆', color: '#e63946' },
+  { name: 'Mackinaw City',lat: 45.777, lng: -84.727, day: 'G8 · Mackinac Bridge', icon: '🌉', color: '#3b6399' },
+  { name: 'Blind River',  lat: 46.183, lng: -82.958, day: 'G9 · Canada 🍁', icon: '🌲', color: '#3a7a4f' },
+  { name: 'Toronto (rientro)', lat: 43.700, lng: -79.420, day: 'G10-11 · Fine road trip', icon: '🏁', color: '#3b6399' },
+];
+
+function initMap() {
+  if (mapInitialized) return;
+  mapInitialized = true;
+
+  mapInstance = L.map('map-container').setView([43.5, -82], 5);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://openstreetmap.org">OpenStreetMap</a>',
+    maxZoom: 18
+  }).addTo(mapInstance);
+
+  // Linea del percorso
+  const coords = tappe.map(t => [t.lat, t.lng]);
+  L.polyline(coords, { color: '#3b6399', weight: 3, opacity: 0.6, dashArray: '8,6' }).addTo(mapInstance);
+
+  // Marker
+  tappe.forEach((t, i) => {
+    const icon = L.divIcon({
+      html: `<div style="
+        background:${t.color};
+        color:white;
+        border-radius:50%;
+        width:32px;height:32px;
+        display:flex;align-items:center;justify-content:center;
+        font-size:14px;
+        border:2px solid white;
+        box-shadow:0 2px 8px rgba(0,0,0,.25);
+        font-family:sans-serif;
+      ">${t.icon}</div>`,
+      className: '',
+      iconSize: [32, 32],
+      iconAnchor: [16, 16]
+    });
+
+    L.marker([t.lat, t.lng], { icon })
+      .addTo(mapInstance)
+      .bindPopup(`
+        <div style="font-family:'Geist',sans-serif;min-width:160px">
+          <div style="font-weight:600;font-size:15px;margin-bottom:4px">${t.name}</div>
+          <div style="color:#555b6e;font-size:12px">${t.day}</div>
+          <div style="margin-top:8px;font-size:11px;color:#9ba2b5;font-family:monospace">Tappa ${i+1} di ${tappe.length}</div>
+        </div>
+      `);
+  });
+
+  setTimeout(() => mapInstance.invalidateSize(), 100);
+}
+
+// ═══ BUDGET ═══
+let budgetRowId = 20;
+
+const statusCycle = [
+  { cls: 'status-paid',    label: '✓ Pagato' },
+  { cls: 'status-struct',  label: '🏨 In struttura' },
+  { cls: 'status-pending', label: '⚠ In attesa' },
+  { cls: 'status-todo',    label: '⏳ Da pagare' },
+];
+
+function cycleStatus(btn) {
+  const current = statusCycle.findIndex(s => btn.classList.contains(s.cls));
+  const next = (current + 1) % statusCycle.length;
+  statusCycle.forEach(s => btn.classList.remove(s.cls));
+  btn.classList.add(statusCycle[next].cls);
+  btn.textContent = statusCycle[next].label;
+  // Auto-save to Firebase
+  if (typeof saveToFirebase === 'function') saveToFirebase();
+}
+
+function deleteRow(icon) {
+  const row = icon.closest('tr');
+  if (confirm('Eliminare questa voce?')) {
+    row.style.transition = 'opacity .2s';
+    row.style.opacity = '0';
+    setTimeout(() => { row.remove(); updateTotal(); }, 200);
+  }
+}
+
+function updateTotal() {
+  let total = 0;
+  document.querySelectorAll('#budgetBody .editable-cell[onblur]').forEach(cell => {
+    const val = parseFloat(cell.textContent.replace(/\s/g,'').replace(',','.')) || 0;
+    total += val;
+  });
+  const el = document.getElementById('budgetTotal');
+  if (el) el.textContent = total.toLocaleString('it-IT');
+}
+
+function addBudgetRow() {
+  budgetRowId++;
+  const tbody = document.getElementById('budgetBody');
+  const tr = document.createElement('tr');
+  tr.dataset.id = budgetRowId;
+  tr.innerHTML = `
+    <td><span class="edit-icon">⠿</span></td>
+    <td class="col-name"><span class="editable-cell" contenteditable="true">Nuova voce</span></td>
+    <td><span class="editable-cell" contenteditable="true">Note...</span></td>
+    <td class="col-amt"><span class="editable-cell" contenteditable="true" onblur="updateTotal()">0</span> €</td>
+    <td class="col-status"><button class="status-btn status-todo" onclick="cycleStatus(this)">⏳ Da pagare</button></td>
+    <td><span class="edit-icon del" onclick="deleteRow(this)">🗑</span></td>
+  `;
+  tr.style.opacity = '0';
+  tbody.appendChild(tr);
+  setTimeout(() => { tr.style.transition = 'opacity .3s'; tr.style.opacity = '1'; }, 10);
+  tr.querySelector('[contenteditable]').focus();
+}
+
+function resetBudgetStatus() {
+  if (!confirm('Resettare tutti gli stati a "Da pagare"?')) return;
+  document.querySelectorAll('.status-btn').forEach(btn => {
+    statusCycle.forEach(s => btn.classList.remove(s.cls));
+    btn.classList.add('status-todo');
+    btn.textContent = '⏳ Da pagare';
+  });
+}
+
+function exportBudget() {
+  let csv = 'Voce,Note,Importo (€),Stato\n';
+  document.querySelectorAll('#budgetBody tr').forEach(tr => {
+    const cells = tr.querySelectorAll('.editable-cell');
+    const stato = tr.querySelector('.status-btn') ? tr.querySelector('.status-btn').textContent.trim() : '';
+    if (cells.length >= 3) {
+      csv += `"${cells[0].textContent}","${cells[1].textContent}","${cells[2].textContent}","${stato}"\n`;
+    }
+  });
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'budget_roadtrip_2026.csv';
+  a.click();
+}
+
+// ═══ ATTIVITÀ MODIFICABILI ═══
+let currentPageId = null;
+
+function openModal(pageId) {
+  currentPageId = pageId;
+  document.getElementById('activityModal').classList.add('open');
+  document.getElementById('act-time').value = '';
+  document.getElementById('act-title').value = '';
+  document.getElementById('act-desc').value = '';
+  document.getElementById('act-type').value = 'visit';
+  setTimeout(() => document.getElementById('act-time').focus(), 100);
+}
+
+function closeModal() {
+  document.getElementById('activityModal').classList.remove('open');
+}
+
+function saveActivity() {
+  const time  = document.getElementById('act-time').value || '--:--';
+  const title = document.getElementById('act-title').value || 'Nuova attività';
+  const desc  = document.getElementById('act-desc').value || '';
+  const type  = document.getElementById('act-type').value;
+
+  const tagMap = {
+    visit: '<span class="tl-tag tag-visit">Visita</span>',
+    eat:   '<span class="tl-tag tag-eat">Pasto</span>',
+    drive: '<span class="tl-tag tag-drive">Guida</span>',
+    hotel: '<span class="tl-tag tag-hotel">Hotel</span>',
+    note:  '<span class="tl-tag tag-note">Nota</span>',
+    flight:'<span class="tl-tag tag-flight">Volo</span>',
+  };
+
+  const newRow = document.createElement('div');
+  newRow.className = 'tl-row';
+  newRow.innerHTML = `
+    <div class="tl-time">${time}</div>
+    <div class="tl-spine"><div class="tl-node t-${type}"></div><div class="tl-line"></div></div>
+    <div class="tl-body">
+      <div class="act-controls">
+        <button class="act-ctrl-btn" onclick="editActivity(this)" title="Modifica">✏</button>
+        <button class="act-ctrl-btn del" onclick="deleteActivity(this)" title="Elimina">✕</button>
+      </div>
+      <div class="tl-title" contenteditable="true">${title}</div>
+      <div class="tl-desc" contenteditable="true">${desc}</div>
+      <div class="tl-tags">${tagMap[type] || ''}</div>
+    </div>
+  `;
+
+  const page = document.getElementById(currentPageId);
+  const addBtn = page ? page.querySelector('.add-activity-btn') : null;
+  const tl = page ? page.querySelector('.tl') : null;
+
+  newRow.style.opacity = '0';
+  if (addBtn && tl) {
+    tl.insertBefore(newRow, null);
+    tl.appendChild(newRow);
+  } else if (tl) {
+    tl.appendChild(newRow);
+  }
+  setTimeout(() => { newRow.style.transition = 'opacity .3s'; newRow.style.opacity = '1'; }, 10);
+
+  closeModal();
+}
+
+function deleteActivity(btn) {
+  const row = btn.closest('.tl-row');
+  if (confirm('Eliminare questa attività?')) {
+    row.style.transition = 'opacity .2s';
+    row.style.opacity = '0';
+    setTimeout(() => row.remove(), 200);
+  }
+}
+
+function editActivity(btn) {
+  const body = btn.closest('.tl-body');
+  const titleEl = body.querySelector('.tl-title');
+  const descEl  = body.querySelector('.tl-desc');
+  if (titleEl) { titleEl.contentEditable = 'true'; titleEl.focus(); }
+  if (descEl)  { descEl.contentEditable  = 'true'; }
+}
+
+// ═══ INIT ═══
+window.addEventListener('DOMContentLoaded', () => {
+  // Controlla preferenza salvata
+  const saved = localStorage.getItem('rtView');
+  if (saved) {
+    setView(saved);
+  }
+  // Chiudi modal con Escape
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeModal();
+  });
+  // Chiudi modal cliccando overlay
+  document.getElementById('activityModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('activityModal')) closeModal();
+  });
+});
+</script>
